@@ -21,24 +21,18 @@ fake = Faker()
 
 @pytest.fixture(scope="session", autouse=True)
 def setup_allure_metadata(request):
-    """Populates allure-results with metadata (executor, environment, categories)."""
-
-    # 1. Determine the results directory
     results_dir = request.config.getoption("--alluredir", default=None)
     if not results_dir:
         results_dir = os.getenv("ALLURE_DIR", "allure-results")
-
-    # 2. Try to create it, but don't crash on failure
     try:
         os.makedirs(results_dir, exist_ok=True)
     except (PermissionError, OSError):
         return
 
-    # 3. Check write access
     if not os.access(results_dir, os.W_OK):
         return
 
-    # ---------- Executor ----------
+    #  Executor
     if os.getenv("GITHUB_ACTIONS") == "true":
         executor = {
             "name": "GitHub Actions",
@@ -74,7 +68,7 @@ def setup_allure_metadata(request):
     except OSError:
         pass
 
-    # ---------- Environment ----------
+    # Environment
     environment = {
         "Base.URL": os.getenv("BASE_URL", "https://aqa-proka4.org/sandbox/api"),
         "Environment": "CI" if os.getenv("GITHUB_ACTIONS") == "true"
@@ -91,7 +85,7 @@ def setup_allure_metadata(request):
     except OSError:
         pass
 
-    # ---------- Categories ----------
+    # Categories
     categories = [
         {"name": "Product defects", "matchedStatuses": ["failed"]},
         {"name": "Test defects", "matchedStatuses": ["broken"]},
@@ -108,7 +102,7 @@ def setup_allure_metadata(request):
     except OSError:
         pass
 
-    # ---------- History (Trend) ----------
+    # History (Trend)
     history_source = os.getenv("ALLURE_HISTORY_DIR")
     if history_source and os.path.exists(history_source):
         history_target = os.path.join(results_dir, "history")
@@ -228,9 +222,7 @@ def created_products(product_service, created_category):
 @pytest.fixture
 def seeded_products(product_service, created_category):
     # Create 3 products with the same category via API.
-
     created = []
-
     for i in range(3):
         payload = make_product_payload(
             category=created_category["name"],
@@ -256,7 +248,6 @@ def seeded_products(product_service, created_category):
 
 @pytest.fixture
 def empty_cart(cart_service):
-    """Ensures the cart is empty before and after the test."""
     cart_service.clear_cart(allow_error=True)
     yield cart_service
     cart_service.clear_cart(allow_error=True)
@@ -264,7 +255,6 @@ def empty_cart(cart_service):
 
 @pytest.fixture
 def cart_with_item(cart_service, created_product):
-    """Adds one product to the cart, cleans up after."""
     cart_service.clear_cart(allow_error=True)
     product_id = created_product["id"]
     cart_service.clear_cart(allow_error=True)
@@ -299,7 +289,6 @@ def cart_with_custom_item(cart_service, created_product):
 
 @pytest.fixture
 def created_order(cart_service, order_service, created_product):
-    """Creates an orders from the cart with one product, then cleans up."""
     product_id = created_product["id"]
     cart_service.clear_cart(allow_error=True)
     cart_service.add_item({"product_id": product_id, "quantity": 2})

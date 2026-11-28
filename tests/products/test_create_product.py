@@ -11,7 +11,7 @@ pytestmark = [
 ]
 
 
-@pytest.mark.smoke
+@pytest.mark.regression
 @allure.title("POST /products — creates product successfully")
 @allure.description("Verifies that POST /products creates a product and returns 201 with a valid id. ")
 @allure.severity(allure.severity_level.BLOCKER)

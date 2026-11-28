@@ -59,8 +59,6 @@ class RequestClient:
         return response
 
     def _log_request(self, method, url, kw):
-
-        # Console log
         logger.info("➡️  %s %s", method.upper(), url)
 
         params = kw.get("params")
@@ -97,8 +95,6 @@ class RequestClient:
         )
 
     def _log_response_status(self, response):
-        # Logs the response status to console and attaches it to Allure
-
         elapsed_ms = response.elapsed.total_seconds() * 1000
         summary = f"{response.status_code} {response.url} ({elapsed_ms:.0f} ms)"
 
@@ -110,7 +106,6 @@ class RequestClient:
         )
 
     def _log_response_body(self, response):
-        # Logs the response body to console and attaches it to Allure
         if not response.content:
             logger.info("   response body: <empty>")
             allure.attach(

@@ -30,15 +30,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # ---------- Checkout ----------
+
       - name: Checkout
         uses: actions/checkout@v4
 
-      # ---------- Set up Docker Buildx ----------
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      # ---------- Cache Docker layers ----------
       - name: Cache Docker layers
         uses: actions/cache@v4
         with:
@@ -47,7 +45,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-buildx-
 
-      # ---------- Build Docker image ----------
       - name: Build Docker image
         uses: docker/build-push-action@v6
         with:
@@ -58,13 +55,10 @@ jobs:
           cache-from: type=local,src=/tmp/.buildx-cache
           cache-to: type=local,dest=/tmp/.buildx-cache-new,mode=max
 
-      # ---------- Move cache ----------
       - name: Move cache
         run: |
           rm -rf /tmp/.buildx-cache
           mv /tmp/.buildx-cache-new /tmp/.buildx-cache
-
-      # ---------- Cache Allure history ----------
 
       - name: Cache Allure history
         uses: actions/cache@v4
@@ -76,15 +70,12 @@ jobs:
             allure-history-${{ github.ref_name }}-
             allure-history-
 
-      # ---------- Prepare results directory ----------
-  
       - name: Prepare results directory
         if: always()
         run: |
           rm -rf allure-results
           mkdir -p allure-results
 
-      # ---------- Run tests in Docker ----------
       - name: Run tests in Docker
         env:
           BASE_URL: ${{ secrets.BASE_URL }}
@@ -101,7 +92,7 @@ jobs:
             shop-api-tests:latest \
             pytest -m "$MARKER" --alluredir=allure-results
 
-      # ---------- Install Allure CLI ----------
+
       - name: Install Allure CLI
         if: always()
         run: |
@@ -110,14 +101,14 @@ jobs:
           sudo mv allure-2.27.0 /opt/allure
           sudo ln -s /opt/allure/bin/allure /usr/local/bin/allure
 
-      # ---------- Generate Allure report ----------
+
       - name: Generate Allure report
         if: always()
         run: |
           allure generate allure-results -o allure-report --clean
           touch allure-report/.nojekyll
 
-      # ---------- Upload Allure report ----------
+
       - name: Upload Allure report (artifact)
         if: always()
         uses: actions/upload-artifact@v4
@@ -126,7 +117,7 @@ jobs:
           path: allure-report
           retention-days: 30
 
-      # ---------- Add report link to Summary ----------
+
       - name: Add report link to summary
         if: always()
         env:
@@ -139,7 +130,7 @@ jobs:
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**Report:** [$URL]($URL)" >> $GITHUB_STEP_SUMMARY
 
-      # ---------- Deploy to GitHub Pages ----------
+
       - name: Setup Pages
         if: always() && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
